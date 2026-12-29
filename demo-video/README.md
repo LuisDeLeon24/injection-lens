@@ -1,75 +1,20 @@
-# 🎬 Demo Video Guide
+# Demo video script
 
-> **Goal:** a 2-minute video that makes someone who has never seen your project say "oh, that's cool."
-> Record it BEFORE the deadline hour — rendering and uploading always takes longer than you think.
-
----
-
-## 🎯 The Script (copy, fill, read aloud)
-
-Total target: **90–120 seconds.**
+Target length: 90–120 seconds. A narrated video has not been uploaded yet. Record this script, upload to YouTube as Unlisted, and link it from the main README and Devpost.
 
 | Section | Time | What to say / show |
 |---------|------|--------------------|
-| Hook + intro | 0:00–0:10 | "Hi, we're Team ___ and this is ___ — [one-line pitch]." |
-| Problem | 0:10–0:25 | The pain point, in user terms. One stat or example. |
-| Solution | 0:25–0:45 | What your product does, while showing the home screen. |
-| Live demo | 0:45–1:30 | The happy path: input → action → result. Narrate every click. |
-| Closing | 1:30–1:45 | Impact + what's next + "Thanks for watching!" |
+| Hook | 0:00–0:10 | “This is Injection Lens. Before you paste text into an AI agent, paste it here.” |
+| Problem | 0:10–0:25 | “Emails, HTML, and docs can hide instructions a person never sees. The model still reads them.” Show the home screen. |
+| Solution | 0:25–0:40 | “The scan runs in the browser. No account. No API key.” Click **Hidden instruction in an email**, then **Scan**. |
+| Live demo | 0:40–1:25 | Show the score, findings, and highlights. Click **Invisible Unicode characters** and scan so the hidden payload appears. Click **Clean copy** on the HTML sample and show the comment gone. Mention optional Gemma, then show the friendly error if no token is available. |
+| Close | 1:25–1:45 | “Injection Lens is a pre-paste check. It will not catch every attack, but it makes the common hidden ones visible. Thanks for watching.” |
 
-**Script-writing tips**
+## Recording checklist
 
-- Write it word-for-word, then read it out loud twice — cut anything you stumble on.
-- Show the product by 0:30 at the latest. Nobody rewatches a slow intro.
-- Narrate actions: "I upload my notes… and in 5 seconds we get flashcards."
-
----
-
-## 🎙 Recording
-
-**Tools (all free):**
-
-- **Loom** — easiest, records screen + face bubble, instant link
-- **OBS Studio** — most control, no watermark
-- **Zoom** — start a meeting alone, share screen, record
-- **Screen Studio** (macOS) — prettiest result
-
-**Before you hit record:**
-
-- [ ] Close notifications (Do Not Disturb ON)
-- [ ] Hide bookmarks bar + extra tabs
-- [ ] App pre-loaded with good sample data (no empty states, no lorem ipsum)
-- [ ] Quiet room, mic close to mouth
-- [ ] Do one 15-second test recording and listen to it
-
-**While recording:**
-
-- Move the cursor slowly and deliberately
-- If you mess up, pause 3 seconds and redo the sentence — easy to cut later
-- Energy matters: smile while talking, it's audible
-
----
-
-## ✂️ Editing & Export
-
-- Trim dead air at start/end (CapCut, iMovie, Clipchamp — all free)
-- **Resolution:** 1080p · **Format:** MP4 · **Length:** under 2 minutes
-- Check the audio on the final export — most common fail is silent video
-
----
-
-## ⬆️ Uploading
-
-1. Upload to **YouTube** → visibility **Unlisted** (NOT Private — judges can't open private links)
-2. Watch your own link in an incognito window to confirm it plays
-3. Paste the link in your Devpost submission and in the main README
-
----
-
-## ✅ Final check
-
-- [ ] Under 2 minutes
-- [ ] Audio is clear
+- [ ] 1080p, under 2 minutes
 - [ ] Product visible by 0:30
-- [ ] Link works in incognito
-- [ ] Linked on Devpost + README
+- [ ] Sample chips used, no empty demo
+- [ ] Audio checked
+- [ ] YouTube Unlisted link works in incognito
+- [ ] Link added to README and Devpost

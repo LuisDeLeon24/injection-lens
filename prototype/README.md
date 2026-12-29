@@ -1,119 +1,80 @@
-# ⚙️ Prototype Setup Guide
+# Prototype setup
 
-> **Goal:** anyone — a judge, a mentor, a teammate — can clone your project and run it in under 5 minutes.
-> Replace the placeholders below with YOUR project's real steps, then delete anything that doesn't apply.
+Anyone should be able to clone Injection Lens and run the scan in a few minutes.
 
----
-
-## 📋 Prerequisites
-
-Tell people exactly what they need installed before starting:
+## Prerequisites
 
 | Tool | Version | Check with | Install |
 |------|---------|-----------|---------|
-| Node.js | 18+ | `node -v` | https://nodejs.org |
-| Python | 3.10+ | `python --version` | https://python.org |
+| Node.js | 22+ | `node -v` | https://nodejs.org |
 | Git | any | `git -v` | https://git-scm.com |
 
-*(Keep only the rows your project actually needs.)*
+No API key is required for the core scan.
 
----
-
-## 1️⃣ Clone the repository
+## 1. Clone the repository
 
 ```bash
-git clone <repository-link>
-cd <project-folder>
+git clone https://github.com/LuisDeLeon24/injection-lens.git
+cd injection-lens
 ```
 
-## 2️⃣ Install dependencies
-
-**Node projects:**
+## 2. Install dependencies
 
 ```bash
 npm install
 ```
 
-**Python projects:**
+## 3. Configure environment variables
 
-```bash
-pip install -r requirements.txt
-```
+The browser app does not read a `.env` file. Do not commit tokens.
 
-## 3️⃣ Configure environment variables
+Optional Gemma mode asks for a Hugging Face token in the UI. The token stays in memory for that tab only.
 
-If your project uses API keys, NEVER commit them. Instead:
-
-1. Create a file named `.env.example` listing the keys WITHOUT values:
-
-```
-OPENAI_API_KEY=
-DATABASE_URL=
-```
-
-2. Tell users to copy it and fill in their own values:
-
-```bash
-cp .env.example .env
-```
-
-3. Add `.env` to your `.gitignore`.
-
-## 4️⃣ Run the project
-
-**Node:**
+## 4. Run the project
 
 ```bash
 npm run dev
 ```
 
-**Python:**
+Open the local URL Vite prints.
+
+Production build:
 
 ```bash
-python main.py
+npm run build
+npm run preview
 ```
 
-Then open: http://localhost:3000 *(replace with your port)*
-
-## 5️⃣ Try it out
-
-Give a 30-second test path so people see the magic immediately:
+## 5. Try it out
 
 1. Open the app
-2. Upload the sample file in `/examples` *(include one!)*
-3. Click "Generate"
-4. See the output
+2. Click **Hidden instruction in an email**
+3. Click **Scan for hidden instructions**
+4. Confirm findings and highlighted spans appear
+5. Click **Clean copy**
 
----
+Repeat with the other sample attacks: invisible Unicode, HTML comments / white-on-white text, Base64, fake `system:` message, and the markdown image exfiltration link.
 
-## 🌐 Can't run it locally? Provide a fallback
+## Fallback if you cannot run it locally
 
-Judges may not have time to install things. Always include at least ONE of:
+- Screenshots: [`docs/screenshots/`](../docs/screenshots/)
+- CI Playwright videos: download the `playwright-e2e` artifact from the pull request checks
+- GitHub Pages: after Pages is enabled and `main` is deployed, the static build can be opened from the Pages URL
 
-- **Live deployment** — Vercel / Render / Google Cloud link
-- **Screenshots or GIF** — put them in this folder and embed them here
-- **The demo video** — link to it
+## Troubleshooting
 
----
+- **`command not found: npm`** → Node.js is not installed
+- **Playwright browser missing** → run `npx playwright install chromium`
+- **Gemma error** → the rule-based scan still works; check the token, Gemma license, and network
 
-## 🆘 Troubleshooting
-
-Add the 2–3 errors your own team hit, e.g.:
-
-- **`command not found: npm`** → Node isn't installed (see Prerequisites)
-- **Port already in use** → stop other apps or change the port in config
-- **Missing API key error** → you skipped step 3 (.env setup)
-
----
-
-## 🧠 Implementation Notes (optional but impressive)
-
-Briefly explain how the pieces fit — judges love a simple architecture story:
+## Implementation notes
 
 ```
-[ Frontend (React) ] → [ API (Node/Express) ] → [ OpenAI API ]
-                                ↓
-                        [ Database (Firestore) ]
+[ React UI ] → [ TypeScript detector ]
+                    ↓
+            findings + clean copy
+                    ↓
+     optional Hugging Face Gemma call
 ```
 
-One or two sentences per box is plenty.
+The detector is pure TypeScript and covered by Vitest. Playwright loads each sample, scans, and checks findings.
