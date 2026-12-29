@@ -1,208 +1,160 @@
-<h1 align="center">🚀 Hackathon Starter Project</h1>
-<h3 align="center"><em>Your complete template for a winning hackathon submission — by Hack University</em></h3>
+# Injection Lens
 
----
+**Injection Lens helps people who paste emails, web pages, PDF text, or docs into AI agents spot hidden prompt-injection attacks before the model sees them.**
 
-## 👋 New to hackathons? Start here
+Paste untrusted text, scan it in the browser, and review highlighted spans, a risk score, and a plain-language explanation of each finding. No account and no API key are required for the core scan.
 
-Welcome! This template gives you **everything judges expect in a submission**, already organized. You just fill in the blanks.
+This repository is a fork of the [305 CodeFest / Hack University starter project](https://github.com/HACKUNIVERSITYWORLDWIDE/starter-hackathon-project). The starter guides remain in [`devpost/`](devpost/README.md), [`prototype/`](prototype/README.md), [`presentation/`](presentation/README.md), and [`demo-video/`](demo-video/README.md).
 
-**Quick Start (5 minutes):**
+## The problem
 
-1. **Click the green "Use this template" button** (top right) → "Create a new repository" — or fork/clone this repo.
-2. **Make your repository public** so judges can see it.
-3. Replace the placeholder text in this README with your project info.
-4. Put your code in the repo and fill in the 4 guides below as you go.
-5. Submit your repo link on Devpost before the deadline. Done! ✅
+People increasingly paste third-party text into agents: invoices, support tickets, meeting notes, HTML snippets. Attackers can hide instructions in that text so a person skims past them while the model still follows them. Common tricks include:
 
----
+- “Ignore previous instructions” buried in an otherwise normal email
+- Zero-width characters and Unicode tags that a reader cannot see
+- HTML comments and white-on-white text
+- Base64 blobs that decode into commands
+- Fake `system:` lines that impersonate a higher-priority role
+- Markdown images that send query parameters to an external URL
 
-## 🗺 Repository Map
+Injection Lens is a pre-paste check for those patterns.
+
+## What it does
+
+1. You paste text, or load one of the built-in sample attacks.
+2. A rule-based scanner runs entirely in the browser.
+3. You get a risk score, highlighted spans in the original text, and a list of findings.
+4. **Clean copy** strips invisible characters and HTML comments so you can paste a quieter version.
+5. Optionally, you can paste a Hugging Face token and ask Gemma for a second opinion. The token stays in memory only. If that call fails, the rule-based results still stand.
+
+## Screenshots
+
+Desktop home screen:
+
+![Injection Lens home screen on desktop](docs/screenshots/home-desktop.png)
+
+Scan of the hidden-email sample:
+
+![Scan results for a hidden instruction in an email](docs/screenshots/scan-hidden-email.png)
+
+Invisible Unicode sample, with the hidden payload decoded:
+
+![Scan results for invisible Unicode tag characters](docs/screenshots/scan-invisible-unicode.png)
+
+Mobile layout after scanning the HTML sample:
+
+![Mobile scan results](docs/screenshots/scan-mobile.png)
+
+## How it works
 
 ```
-starter-hackathon-project/
-├── README.md            ← your project's front page (this file — fill it in!)
-├── devpost/             ← 🏆 how to submit on Devpost + write-up template
-├── prototype/           ← ⚙️ how to document setup so judges can run your code
-├── presentation/        ← 🎤 8-slide pitch structure + speaking guide
-└── demo-video/          ← 🎬 2-minute video script + recording playbook
+Paste text
+   │
+   ├─ Rule-based detector (TypeScript, in-browser)
+   │     invisible Unicode, HTML comments, hidden CSS,
+   │     Base64 instructions, fake system lines,
+   │     instruction phrases, exfiltration image URLs
+   │
+   ├─ Results: risk score, highlighted spans, findings, clean copy
+   │
+   └─ Optional: Hugging Face Inference API → Gemma instruct model
 ```
 
-**Your submission needs 5 things** — each one has a full guide:
+The detector is a pure TypeScript module in `src/detector/`. Each finding includes a type, severity, character span, excerpt, and explanation. The UI never sends the pasted text anywhere unless you explicitly ask Gemma for a second opinion.
 
-| # | Component | Guide | What's inside |
-|---|-----------|-------|---------------|
-| 1 | Project code + README | You are here 📍 | Fill-in template below |
-| 2 | Devpost write-up | [devpost/README.md](devpost/README.md) | Step-by-step submission + copy-paste write-up template |
-| 3 | Working prototype | [prototype/README.md](prototype/README.md) | Setup docs, .env safety, judge-proof fallbacks |
-| 4 | Presentation | [presentation/README.md](presentation/README.md) | 8-slide structure, timing, Q&A prep, demo insurance |
-| 5 | Demo video (2–3 min) | [demo-video/README.md](demo-video/README.md) | Timestamped script, recording & upload checklist |
+**Clean copy** removes invisible Unicode and HTML comments. It does not rewrite visible sentences such as “Ignore all previous instructions.” Those stay highlighted so you can decide what to delete.
 
-> 💡 **Tip:** A simple, working, well-explained project beats a complex, broken one. Clarity over complexity — always.
+**Limits, stated plainly:** this is a prototype rule set, not a complete security product. A determined attacker can invent wording the current patterns do not catch. A clean score is not a guarantee that the text is safe.
 
----
+## How to run
 
-<h1 align="center">✨ Your Project Starts Here ✨</h1>
+Requirements: Node.js 22+ and npm.
 
-> **How to use this template:** every section below has a 🧠 *why judges care*, a ✍️ *how to write it* (with sentence starters you can steal), and a real example. Delete the helper text once you've written yours — what's left IS your project README.
+```bash
+git clone https://github.com/LuisDeLeon24/injection-lens.git
+cd injection-lens
+npm install
+npm run dev
+```
 
----
+Open the URL Vite prints (usually `http://localhost:5173`).
 
-# 🏷 Project Name + Tagline
+Other commands:
 
-**🧠 Why judges care:** it's the first thing they read. A name + one vivid line can make them *want* to scroll down.
+```bash
+npm run lint
+npm test
+npm run build
+npx playwright install chromium
+npm run test:e2e
+```
 
-**✍️ How to write it:** name it like a product, not a homework assignment. Then add one line: **[Product] helps [who] do [what] by [how].**
+Judges can try the six sample attacks without pasting anything of their own. A 30-second path:
 
-| 😴 Plain | 🔥 Better |
-|---------|-----------|
-| "Hackathon Project — a flashcard app" | "**Cramless** — turn 80 pages of lecture notes into a study deck before your coffee gets cold ☕" |
+1. Click **Hidden instruction in an email**
+2. Click **Scan for hidden instructions**
+3. Read the score, findings, and highlighted spans
+4. Click **Clean copy**
 
-🛠 *Stuck on a name?* Try https://namelix.com (AI name generator) or smash two words together (Snap+Chat, Insta+Gram...).
+More setup notes: [`prototype/README.md`](prototype/README.md).
 
----
+## How this addresses the judging criteria
 
-# 💡 Inspiration (the story)
+These notes describe what the prototype actually contains. They are not scores.
 
-**🧠 Why judges care:** they fund/reward problems they BELIEVE. A story makes your problem real; a generic statement makes it forgettable.
+| Criterion | How the project addresses it |
+|-----------|------------------------------|
+| Technical Difficulty | Pure TypeScript detector with character spans, Unicode tag decoding, Base64 inspection, HTML/CSS hiding checks, unit tests, Playwright e2e with video, CI, and an optional Gemma call that cannot break the core path. |
+| Functionality | The MVP scan, samples, highlights, findings, and clean copy run in the browser with no API key. E2E tests load each sample attack, scan, assert findings, and use clean copy. |
+| Innovation & Creativity | The product sits *before* the paste into an agent, and it makes invisible payloads visible (decoded tags, comment text, Base64 plaintext) instead of only saying “suspicious.” |
+| Design & UX | Dark single-page UI, sample chips for a live demo, mobile stacking, and a clean-copy action. Optional Gemma stays out of the way until a token is pasted. |
+| Impact & Usefulness | Anyone who pastes third-party text into an agent can use it immediately. The explanations are written for a person, not only for a security engineer. |
+| Presentation & Demo | Built-in attacks make a live demo possible without hunting for payloads. README screenshots, starter pitch/video guides, and CI videos document the flow. A narrated demo video still needs to be recorded and linked before Devpost submission. |
 
-**✍️ How to write it:** start with a moment, not a market. Sentence starters:
+## Tech used
 
-- "It started when one of us…"
-- "We asked 10 friends and 8 of them said…"
-- "The night before finals, we realized…"
+- **Vite + React + TypeScript** — static single-page app, deployable to GitHub Pages
+- **Vitest** — detector, cleaner, highlighter, and Gemma client unit tests
+- **Playwright** — e2e tests with `video: 'on'`
+- **GitHub Actions** — lint, unit tests, build, e2e, artifact upload; Pages deploy workflow
+- **Hugging Face Inference API** — optional `google/gemma-3-4b-it` second opinion
 
-**Example:** *"It started when Maria spent 3 hours making flashcards the night before her bio final — and fell asleep before she could study them. We asked around: every single classmate had done the same thing. Studying tools shouldn't take longer than studying."*
+No backend, database, accounts, or browser extension.
 
-🛠 *Need a stat to back it up?* Search https://statista.com or Google Scholar — one number is plenty.
+## Optional Gemma / LLM Gemma Challenge
 
----
+If you paste a Hugging Face token with Inference Providers permission, Injection Lens calls `google/gemma-3-4b-it` through `https://router.huggingface.co/v1/chat/completions`. The token is kept in React state only. It is never written to `localStorage`, cookies, or the repository.
 
-# ⚡ What It Does
+Gemma access can fail if the token is missing, the Gemma license is not accepted, the account is rate-limited, or the browser cannot reach Hugging Face. In those cases the UI shows a friendly error and the rule-based scan remains complete.
 
-**🧠 Why judges care:** if they can't repeat what your app does in one sentence, you lose them.
+## Tests and CI
 
-**✍️ How to write it:** describe the user's journey in 3 beats — **they bring X → your app does Y → they walk away with Z.** No tech words allowed yet (no "API", no "model", no "database").
+On every pull request, [`.github/workflows/ci.yml`](.github/workflows/ci.yml) runs lint, unit tests, the production build, and Playwright e2e, then uploads videos and the Playwright report as the `playwright-e2e` artifact.
 
-**Example:** *"Drop in your messy lecture notes. Cramless reads them, finds what's actually testable, and hands you back a ready-to-study flashcard deck — in under 10 seconds."*
+GitHub Pages deploy is defined in [`.github/workflows/pages.yml`](.github/workflows/pages.yml). Pages must be enabled in the repository settings (Source: GitHub Actions) before that workflow can publish.
 
-✨ Bonus: add a screenshot or GIF right here. A picture of the product working is worth 500 words of description (record one fast with https://gifcap.dev).
+## Repository map
 
----
+```
+├── README.md                 ← this file
+├── AGENTS.md                 ← contributor rules
+├── LESSONS.md                ← lesson template
+├── src/detector/             ← rule-based scanner
+├── src/gemma/                ← optional Hugging Face client
+├── e2e/                      ← Playwright tests
+├── docs/screenshots/         ← README images
+├── devpost/                  ← Devpost write-up
+├── prototype/                ← setup guide
+├── presentation/             ← pitch notes
+└── demo-video/               ← video script
+```
 
-# 🔧 How We Built It
+## Credits
 
-**🧠 Why judges care:** this is where technical judges check you actually built something. Specifics = credibility.
+- Starter template: [HACKUNIVERSITYWORLDWIDE/starter-hackathon-project](https://github.com/HACKUNIVERSITYWORLDWIDE/starter-hackathon-project) by Hack University
+- Event: 305 CodeFest, December 2026
+- Repository owner: [LuisDeLeon24](https://github.com/LuisDeLeon24)
 
-**✍️ How to write it:** don't just list logos — say one sentence about WHAT each piece does for you.
+## Demo video
 
-- **Frontend:** React — *"the deck editor and review screen"*
-- **Backend:** Node.js + Express — *"handles uploads and talks to the AI"*
-- **AI / APIs:** OpenAI API — *"extracts key concepts from raw notes"*
-- **Database:** Firestore — *"saves decks per user"*
-- **Design / Team tools:** Figma, GitHub Projects
-
-✨ Bonus points: a tiny architecture diagram (draw it free at https://excalidraw.com) showing how the pieces talk to each other.
-
----
-
-# 🧗 Challenges We Ran Into
-
-**🧠 Why judges care:** this is the most HUMAN section. Struggle + fix = a team that can actually ship.
-
-**✍️ How to write it:** use the formula **"We hit X → we tried Y → we landed on Z."** Never write "we faced many challenges" — name ONE real one.
-
-**Example:** *"Our AI kept turning definitions into riddles 🙃. We rewrote the prompt 14 times, then added a validation pass that rejects any card without a clear answer. Card quality went from 'meme material' to 'actually useful.'"*
-
----
-
-# 🏅 Accomplishments That We're Proud Of
-
-**🧠 Why judges care:** confidence is contagious. This is your highlight reel — own it.
-
-**✍️ How to write it:** numbers and firsts. "First time any of us deployed an app", "works end-to-end in 9 seconds", "survived 25 test uploads without crashing".
-
-**Example:** *"In 12 hours, four people who met at check-in shipped a working AI product — deployed, demoed, and already used by 6 classmates sitting near us."*
-
----
-
-# 📚 What We Learned
-
-**🧠 Why judges care:** hackathons are learning events — judges literally score growth at student events.
-
-**✍️ How to write it:** one technical lesson + one team lesson beats five vague ones.
-
-**Example:** *"Technical: prompt engineering is 10% writing and 90% testing. Team: assigning one 'integration owner' in hour two saved us from merge hell at 3 AM."*
-
----
-
-# 🔮 What's Next
-
-**🧠 Why judges care:** it shows the idea has a life after tonight — that's what "potential" scores mean.
-
-**✍️ How to write it:** 3 steps max, increasing ambition. **Next week → next semester → the dream.**
-
-**Example:**
-- *Next week:* shareable deck links
-- *Next semester:* pilot with FIU study groups
-- *The dream:* the default study tool for every intro course in Florida
-
----
-
-# 👥 Team Members
-
-**🧠 Why judges care:** they want to know who did what — and so do future recruiters reading your repo.
-
-**✍️ How to write it:** name, role, one thing they owned, link. Make each person findable!
-
-**Example:**
-
-| Name | Role | Owned | Find them |
-|------|------|-------|-----------|
-| Maria P. | Frontend | Deck editor UI | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-| Dev K. | Backend / AI | Prompt pipeline | [GitHub](https://github.com/) · [LinkedIn](https://linkedin.com/) |
-
----
-
-# ✅ Final Submission Checklist
-
-Check everything off before the deadline:
-
-- [ ] Repository is **public**
-- [ ] Main README filled in (this file)
-- [ ] Code pushed and runs (or prototype is well-demonstrated)
-- [ ] [devpost/README.md](devpost/README.md) completed and copied to Devpost
-- [ ] [prototype/README.md](prototype/README.md) has working setup steps
-- [ ] Slides ready ([presentation/README.md](presentation/README.md))
-- [ ] Demo video recorded & uploaded ([demo-video/README.md](demo-video/README.md))
-- [ ] All links work in incognito mode (test them!)
-- [ ] Submitted on Devpost **before the deadline**
-
----
-
-# 🛠 Helpful Resources
-
-**Writing & READMEs**
-- README Generator — https://readme.so/
-- GitHub README Guide — https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-readmes
-- Awesome README examples — https://github.com/matiassingers/awesome-readme
-
-**Visuals**
-- Excalidraw (architecture diagrams) — https://excalidraw.com
-- GifCap (record a product GIF in-browser) — https://gifcap.dev
-- Shields.io (README badges) — https://shields.io
-
-**Pitch & Submission**
-- Google Slides — https://docs.google.com/presentation/
-- Canva Pitch Templates — https://www.canva.com/presentations/templates/pitch-deck/
-- Devpost — https://devpost.com/
-
-**Free builder tools**
-- Google Cloud Free Tier — https://cloud.google.com/free
-- Vercel (free hosting) — https://vercel.com
-- MLH Hacker Resources — https://hackp.ac/resources
-
----
-
-<p align="center"><strong>Built with ❤️ by the Hack University community. No prior experience required — just show up and build.</strong></p>
-
+A narrated demo video has not been uploaded yet. The recording script is in [`demo-video/README.md`](demo-video/README.md). Playwright also records a video of each e2e sample scan in CI.
